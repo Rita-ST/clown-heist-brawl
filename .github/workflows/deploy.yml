@@ -1,0 +1,44 @@
+name: Deploy game to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read  
+  pages: write       
+  id-token: write    
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest          
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}   
+
+    steps:
+      - name: 1. Get the code from the repo
+        uses: actions/checkout@v4
+
+      - name: 2. Check that the game file is there
+        run: |
+          test -f clown-heist-brawl/index.html
+          echo "Game found! Files:"
+          ls -R clown-heist-brawl
+
+      - name: 3. Set up GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: 4. Pack the game folder
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ./clown-heist-brawl   
+          
+      - name: 5. Publish it
+        id: deployment
+        uses: actions/deploy-pages@v4
